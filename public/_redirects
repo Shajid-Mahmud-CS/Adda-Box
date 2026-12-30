@@ -1,2 +1,0 @@
-# Cloudflare Pages SPA fallback — ensures React Router routes like /matching, /chat, /globe work on refresh
-/*    /index.html   200
