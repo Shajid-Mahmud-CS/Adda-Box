@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #03060f;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #03060f;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(34, 211, 238, 0.08), transparent),
+      radial-gradient(ellipse 60% 45% at 88% 20%, rgba(129, 140, 248, 0.07), transparent);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050a18;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e305e;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2b4482;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-midnight-800/65 backdrop-blur-xl border border-white/[0.08] shadow-glass;
+  }
+
+  .glass-panel-hover {
+    @apply glass-panel transition-all duration-300 hover:border-cyan-400/25 hover:bg-midnight-800/80;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-teal-200 to-indigo-300;
+  }
+
+  .grid-backdrop {
+    background-size: 48px 48px;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+  }
+
+  .focus-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-midnight-950;
+  }
+}
+
+/* Honor reduced motion preference for accessibility and low-end devices */
+/* Honor reduced motion preference for accessibility and low-end devices */
+html[data-reduced-motion='true'] *,
+html[data-reduced-motion='true'] *::before,
+html[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Optional Deep Indigo atmosphere theme */
+html[data-theme='deep-indigo'] body {
+  background-color: #06061a;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(129, 140, 248, 0.14), transparent),
+    radial-gradient(ellipse 60% 45% at 88% 20%, rgba(167, 139, 250, 0.1), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
