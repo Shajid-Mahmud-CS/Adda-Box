@@ -6,32 +6,18 @@ import {
   Globe,
   ShieldCheck,
   MapPin,
-  Radar,
   MessageSquareHeart,
-  Sparkles,
   Lock,
   EyeOff,
-  Flag,
-  UserCheck,
   Activity,
   Users,
-  Compass,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { GlobeFallback } from '@/components/globe/GlobeFallback';
-import { DEFAULT_RADIUS_STAGES } from '@/constants/matching';
 import { dataService } from '@/services/dataService';
-import { cn } from '@/lib/utils';
 
-const steps = [
-  { num: '01', title: 'Enter as a guest', desc: 'Get a random, non-sequential alias instantly. No email, phone number, or signup required.', icon: UserCheck },
-  { num: '02', title: 'Choose your preferences', desc: 'Pick local, national, or worldwide matching and choose your preferred language.', icon: Compass },
-  { num: '03', title: 'Find a stranger', desc: 'Our engine searches nearby first (starting at 10 km) and gradually expands outward.', icon: Radar },
-  { num: '04', title: 'Start chatting', desc: 'Talk in real time over a clean, text-only interface with typing indicators and safety tools.', icon: MessageSquareHeart },
-  { num: '05', title: 'Meet someone new', desc: 'Skip gracefully, report abuse in one click, or end anytime without leaving permanent traces.', icon: Sparkles },
-];
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -89,7 +75,7 @@ export function HomePage() {
             </div>
 
             {/* Trust micro-strip */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-6  pt-5 text-xs text-slate-400 ">
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="h-3.5 w-3.5 text-red-400" />
                 Zero signup required
@@ -115,7 +101,7 @@ export function HomePage() {
             <div className="pointer-events-none absolute inset-0 rounded-full bg-radial-glow blur-2xl" />
             <div className="relative">
               <GlobeFallback clusters={clusters} compact />
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass-panel border border-red-500/25 px-3.5 py-1.5 text-xs text-slate-400 flex items-center gap-2 shadow-lg">
+              <div className="absolute -bottom-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass-panel border border-red-500/25 px-3.5 py-1.5 text-xs text-slate-400 flex items-center gap-2 shadow-lg">
                 <MapPin className="h-3.5 w-3.5 text-red-500" />
                 <span>Starts nearby · Expands to Worldwide</span>
               </div>
@@ -125,11 +111,11 @@ export function HomePage() {
       </section>
 
       {/* LIVE ACTIVITY STRIP (Honest — distinguishes sample data vs real data!) */}
-      <section className="relative border-y border-white/[0.06] bg-midnight-900/50">
+      <section className="mt-5 relative border-white/[0.06] ">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div className="flex items-center gap-2.5">
-              <Activity className="h-4 w-4 text-cyan-300" />
+              <Activity className="h-4 w-4 text-red-400" />
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-200">
                 Platform Activity
               </h2>
@@ -140,8 +126,8 @@ export function HomePage() {
               </Badge>
             ) : (
               <Badge variant="emerald">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse" />
-                Live Database Metrics
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 font-normal animate-pulse p-1" />
+                <p className="text-xs text-slate-400">Live Database Metrics</p>
               </Badge>
             )}
           </div>
@@ -167,18 +153,18 @@ export function HomePage() {
                 accent: 'text-indigo-300',
               },
             ].map((item) => (
-              <Card key={item.label} className="p-5 flex items-center justify-between">
+              <Card key={item.label} className="p-5 flex items-center bg-inherit justify-between animate-pulse shadow-red-700 shadow-sm">
                 <div>
                   <p className="text-xs font-medium text-slate-400">{item.label}</p>
-                  <p className="mt-1 font-display text-3xl font-bold text-white tabular-nums">
+                  <p className="mt-1 font-display text-4xl font-semibold text-white tabular-nums">
                     {item.value}
                   </p>
                   {stats?.isSampleData && (
                     <p className="mt-0.5 text-[11px] text-amber-200/75">Illustrative dev preview</p>
                   )}
                 </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.07]">
-                  <item.icon className={cn('h-5 w-5', item.accent)} />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red/[0.04] border border-white/[0.07]">
+                  <item.icon className="h-5 w-5 text-red-500" />
                 </div>
               </Card>
             ))}
@@ -186,7 +172,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SIGNATURE FEATURE: GRADUAL RADIUS EXPANSION */}
+      {/* SIGNATURE FEATURE: GRADUAL RADIUS EXPANSION 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <Badge variant="indigo" className="mb-3">
@@ -223,7 +209,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
+      {/* HOW IT WORKS 
       <section className="border-t border-white/[0.06] bg-midnight-900/35">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -252,7 +238,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* GLOBE PREVIEW CTA */}
+      {/* GLOBE PREVIEW CTA 
       <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <Card className="relative overflow-hidden p-8 sm:p-12 border-cyan-400/20">
           <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl" />
@@ -286,7 +272,7 @@ export function HomePage() {
         </Card>
       </section>
 
-      {/* SAFETY SECTION */}
+      {/* SAFETY SECTION 
       <section className="border-t border-white/[0.06] bg-midnight-900/40">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
@@ -339,7 +325,7 @@ export function HomePage() {
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
     </div>
   );
 }

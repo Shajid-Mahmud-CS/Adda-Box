@@ -54,7 +54,7 @@ function AppShell() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Layout><HomePage /></Layout>} />
+        <Route path="/" element={<Layout hideFooter><HomePage /></Layout>} />
         <Route path="/matching" element={<Layout><MatchingPage /></Layout>} />
         <Route path="/chat" element={<Layout hideFooter><ChatPage /></Layout>} />
         <Route path="/globe" element={<Layout><GlobePage /></Layout>} />

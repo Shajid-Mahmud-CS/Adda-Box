@@ -1,7 +1,7 @@
+import { countryCodeToFlag } from '@/lib/utils';
+import type { GlobeActivityCluster } from '@/types';
 import { motion, useAnimationControls } from 'framer-motion';
 import { useEffect } from 'react';
-import type { GlobeActivityCluster } from '@/types';
-import { countryCodeToFlag } from '@/lib/utils';
 
 interface GlobeFallbackProps {
   clusters: GlobeActivityCluster[];
@@ -94,7 +94,7 @@ export function GlobeFallback({
   return (
     <div className="relative flex w-full items-center justify-center">
       <svg
-        viewBox="0 0 400 400"
+        viewBox="0 0 410 410"
         className={
           compact
             ? 'h-[320px] w-[320px] sm:h-[390px] sm:w-[390px]'

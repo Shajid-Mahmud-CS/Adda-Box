@@ -182,6 +182,19 @@ export default function InteractiveGlobe({
         ref={globeRef}
         width={width}
         height={height}
+        animateIn={true}
+        enablePointerInteraction={true}
+        // Red geographic grid cells
+        hexBinPointsData={clusters}
+        hexBinPointLat="lat"
+        hexBinPointLng="lng"
+        hexBinPointWeight={() => 1}
+
+        hexBinResolution={3}
+        hexTopColor={() => '#ef4444'}
+        hexSideColor={() => '#991b1b'}
+        hexAltitude={0.012}
+        hexBinMerge={true}
 
         // Initialization
         onGlobeReady={() => {
@@ -277,12 +290,13 @@ export default function InteractiveGlobe({
         // Animated connections
         arcsData={arcs}
         arcColor="color"
-        arcDashLength={0.4}
-        arcDashGap={0.15}
+        arcDashLength={1} //0.4
+        arcDashGap={0} //.15
         arcDashInitialGap="initialGap"
-        arcDashAnimateTime={2200}
+        arcDashAnimateTime={0} //2200
         arcStroke={0.8}
         arcAltitudeAutoScale={0.35}
+        showAtmosphere={true}
 
         // Pulsating activity rings
         ringsData={clusters}
