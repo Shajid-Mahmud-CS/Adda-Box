@@ -12,11 +12,6 @@ const iconSizes = {
   lg: 'h-20 w-20',
 };
 
-/*const textSizes = {
-  sm: 'text-base',
-  md: 'text-lg',
-  lg: 'text-2xl',
-};*/
 
 export function Logo({ className, showWordmark = true, size = 'md' }: LogoProps) {
   return (
