@@ -7,9 +7,9 @@ interface LogoProps {
 }
 
 const iconSizes = {
-  sm: 'h-7 w-7',
-  md: 'h-8 w-8',
-  lg: 'h-11 w-11',
+  sm: 'h-12 w-12',
+  md: 'h-14 w-14',
+  lg: 'h-20 w-20',
 };
 
 const textSizes = {
@@ -28,34 +28,42 @@ export function Logo({ className, showWordmark = true, size = 'md' }: LogoProps)
         className={cn(iconSizes[size], 'shrink-0')}
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id="tsbd-logo-bridge" x1="16" y1="32" x2="48" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#22d3ee" />
-            <stop offset="100%" stopColor="#818cf8" />
-          </linearGradient>
-          <linearGradient id="tsbd-logo-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0c1630" />
-            <stop offset="100%" stopColor="#050a18" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#tsbd-logo-bg)" stroke="rgba(255,255,255,0.12)" strokeWidth="2" />
-        <circle cx="24" cy="32" r="13.5" stroke="#22d3ee" strokeWidth="2.8" strokeOpacity="0.95" />
-        <circle cx="40" cy="32" r="13.5" stroke="#818cf8" strokeWidth="2.8" strokeOpacity="0.95" />
+        {/* Back chat circle - Red */}
         <path
-          d="M24 32h16"
-          stroke="url(#tsbd-logo-bridge)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeDasharray="3 3"
+          d="M25 12C15.6 12 8 19.2 8 28.2C8 32 9.4 35.4 11.8 38L10 46L18.5 43.5C20.5 44.4 22.7 44.8 25 44.8C34.4 44.8 42 37.6 42 28.2C42 19.2 34.4 12 25 12Z"
+          fill="#1FA67A"
+          stroke="black"
+          strokeWidth="0"
+          strokeLinejoin="round"
         />
-        <circle cx="24" cy="32" r="3.6" fill="#2dd4bf" />
-        <circle cx="40" cy="32" r="3.6" fill="#a78bfa" />
+
+        {/* Front chat circle - Green */}
+        <path
+          d="M39 19C29.6 19 22 26.2 22 35.2C22 38.8 23.3 42.1 25.5 44.7L23.5 52L32 49.7C34.2 50.6 36.5 51 39 51C48.4 51 56 43.8 56 35.2C56 26.2 48.4 19 39 19Z"
+          fill="#FF5C6C"
+          stroke="black"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
       </svg>
 
       {showWordmark && (
-        <span className="flex flex-col leading-none">
-          <span className={cn('font-display font-bold tracking-tight text-white', textSizes[size])}>
-            Two Strangers <span className="text-cyan-300">BD</span>
+        <span className="flex items-center leading-none">
+          <span className="animated-logo-text font-display font-bold tracking-tight text-2xl text-gray-400">
+            {'Adda Box'.split('').map((letter, index) => (
+              <span
+                key={index}
+                className="logo-letter"
+                style={{ animationDelay: `${index * 0.15}s` }}
+              >
+                {letter === ' ' ? '\u00A0' : letter}
+              </span>
+            ))}
+          </span>
+          <span>  </span>
+          <span className="ml-2 font-bold text-2xl">
+            <span className="text-red-600">B</span>
+            <span className="text-green-600">D</span>
           </span>
         </span>
       )}

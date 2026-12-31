@@ -34,7 +34,7 @@ export function GlobePage() {
   const [altitude, setAltitude] = useState(2.1);
   const [resetSignal, setResetSignal] = useState(0);
   const [countryFilter, setCountryFilter] = useState('ALL');
-  const [useLiteMode, setUseLiteMode] = useState(false);
+  const [useLiteMode, setUseLiteMode] = useState(true);
 
   const countries = useMemo(() => {
     const map = new Map<string, string>();

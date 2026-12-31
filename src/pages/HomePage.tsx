@@ -48,12 +48,12 @@ export function HomePage() {
   });
 
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative overflow-hidden font-display">
       {/* Subtle hero grid background */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px] grid-backdrop [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,black,transparent)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[760px]" />
 
       {/* HERO SECTION */}
-      <section className="relative mx-auto max-w-7xl px-4 pt-14 pb-20 sm:px-6 lg:px-8 lg:pt-20 lg:pb-28">
+      <section className="relative rounded-3xl border border-white/[0.12] bg-white/[0.02] backdrop-blur-xl shadow-[0_0_30px_rgba(255,255,255,0.025),inset_0_1px_0_rgba(255,255,255,0.08)] mx-auto max-w-7xl px-4 pt-14 pb-20 sm:px-6 lg:px-8 lg:pt-15 lg:pb-22">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -62,16 +62,16 @@ export function HomePage() {
             className="lg:col-span-7 space-y-7"
           >
             <Badge variant="cyan" className="py-1 px-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-red-300 animate-pulse" />
               Privacy-First Location Matching · Bangladesh &amp; Global
             </Badge>
 
-            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.65rem] lg:leading-[1.08]">
+            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[2.9rem] lg:leading-[1.08]">
               Somewhere in the world,{' '}
               <span className="text-gradient">someone is waiting</span> to meet you.
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+            <p className="max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg lg:text-[17px]">
               Meet strangers, discover new perspectives, and start meaningful conversations. No complicated registration. Just two strangers and one conversation.
             </p>
 
@@ -91,15 +91,15 @@ export function HomePage() {
             {/* Trust micro-strip */}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs text-slate-400">
               <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-cyan-300" />
+                <Lock className="h-3.5 w-3.5 text-red-400" />
                 Zero signup required
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <EyeOff className="h-3.5 w-3.5 text-teal-300" />
+                <EyeOff className="h-3.5 w-3.5 text-red-300" />
                 GPS never exposed publicly
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-indigo-300" />
+                <ShieldCheck className="h-3.5 w-3.5 text-red-500" />
                 One-click report &amp; block
               </span>
             </div>
@@ -115,8 +115,8 @@ export function HomePage() {
             <div className="pointer-events-none absolute inset-0 rounded-full bg-radial-glow blur-2xl" />
             <div className="relative">
               <GlobeFallback clusters={clusters} compact />
-              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass-panel border border-cyan-400/25 px-3.5 py-1.5 text-xs text-cyan-100 flex items-center gap-2 shadow-lg">
-                <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+              <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full glass-panel border border-red-500/25 px-3.5 py-1.5 text-xs text-slate-400 flex items-center gap-2 shadow-lg">
+                <MapPin className="h-3.5 w-3.5 text-red-500" />
                 <span>Starts nearby · Expands to Worldwide</span>
               </div>
             </div>

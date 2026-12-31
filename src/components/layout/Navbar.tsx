@@ -16,10 +16,11 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { Logo } from '@/components/brand/Logo';
+
 import { Button } from '@/components/ui/Button';
 import { useSessionStore } from '@/store/useSessionStore';
 import { cn } from '@/lib/utils';
+import { Logo } from '../brand/Logo';
 
 const navLinks = [
   { to: '/', label: 'Home', end: true, icon: null },
@@ -48,10 +49,10 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-midnight-950/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="focus-ring rounded-xl" aria-label="Two Strangers BD Home">
-          <Logo size="md" />
+    <header className="sticky top-0 z-30 bg-midnight-950/8 backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex ">
+          <Logo />
         </Link>
 
         {/* Desktop nav */}
@@ -63,10 +64,12 @@ export function Navbar() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-ring',
+                  'relative rounded-xl px-4 py-2 text-sm font-medium',
+                  'border transition-all duration-300 ease-out',
+                  'focus-ring',
                   isActive
-                    ? 'bg-white/[0.07] text-cyan-200'
-                    : 'text-slate-300 hover:bg-white/[0.04] hover:text-white'
+                    ? 'border-white/20 bg-white/[0.09] text-white shadow-[0_0_15px_rgba(255,255,255,0.07),inset_0_0_12px_rgba(255,255,255,0.03)]'
+                    : 'border-transparent text-slate-300 hover:border-white/20 hover:bg-white/[0.06] hover:text-white hover:shadow-[0_0_18px_rgba(255,255,255,0.08),inset_0_0_12px_rgba(255,255,255,0.035)]'
                 )
               }
             >

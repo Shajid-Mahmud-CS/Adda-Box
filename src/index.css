@@ -9,22 +9,38 @@
 
   html {
     scroll-behavior: smooth;
-    background-color: #03060f;
+    background-color: #050505;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #03060f;
+    font-family: "Segoe UI", "Segoe UI Variable", sans-serif;
+    background-color: #050505;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(34, 211, 238, 0.08), transparent),
-      radial-gradient(ellipse 60% 45% at 88% 20%, rgba(129, 140, 248, 0.07), transparent);
+      radial-gradient(ellipse 75% 85% at 0% 35%,
+        rgba(100, 0, 0, 0.28),
+        transparent 75%),
+      radial-gradient(ellipse 70% 80% at 100% 25%,
+        rgba(130, 0, 0, 0.22),
+        transparent 75%),
+      radial-gradient(ellipse 90% 60% at 50% 100%,
+        rgba(70, 0, 0, 0.20),
+        transparent 75%),
+      radial-gradient(ellipse 70% 60% at 50% 0%,
+        rgba(150, 0, 0, 0.12),
+        transparent 75%);
+
     background-attachment: fixed;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Segoe UI", "Segoe UI Variable", 'Space Grotesk', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
@@ -33,44 +49,46 @@
     width: 8px;
     height: 8px;
   }
+
   ::-webkit-scrollbar-track {
-    background: #050a18;
+    background: #080404;
   }
+
   ::-webkit-scrollbar-thumb {
-    background: #1e305e;
+    background: #4a1010;
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
-    background: #2b4482;
+    background: #991b1b;
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply bg-midnight-800/65 backdrop-blur-xl border border-white/[0.08] shadow-glass;
+    @apply bg-black/65 backdrop-blur-xl border border-red-500/[0.12] shadow-glass;
   }
 
   .glass-panel-hover {
-    @apply glass-panel transition-all duration-300 hover:border-cyan-400/25 hover:bg-midnight-800/80;
+    @apply glass-panel transition-all duration-300 hover:border-red-500/30 hover:bg-red-950/20;
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-300 via-teal-200 to-indigo-300;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-red-400 via-rose-300 to-red-500;
   }
 
   .grid-backdrop {
     background-size: 48px 48px;
     background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      linear-gradient(to right, rgba(248, 113, 113, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(248, 113, 113, 0.035) 1px, transparent 1px);
   }
 
   .focus-ring {
-    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-midnight-950;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black;
   }
 }
 
-/* Honor reduced motion preference for accessibility and low-end devices */
 /* Honor reduced motion preference for accessibility and low-end devices */
 html[data-reduced-motion='true'] *,
 html[data-reduced-motion='true'] *::before,
@@ -81,19 +99,54 @@ html[data-reduced-motion='true'] *::after {
   scroll-behavior: auto !important;
 }
 
-/* Optional Deep Indigo atmosphere theme */
+/* Optional Deep Indigo atmosphere theme - converted to Black and Red */
 html[data-theme='deep-indigo'] body {
-  background-color: #06061a;
+  background-color: #050505;
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(129, 140, 248, 0.14), transparent),
-    radial-gradient(ellipse 60% 45% at 88% 20%, rgba(167, 139, 250, 0.1), transparent);
+    radial-gradient(ellipse 75% 85% at 0% 35%, rgba(100, 0, 0, 0.30), transparent 75%),
+    radial-gradient(ellipse 70% 80% at 100% 25%, rgba(130, 0, 0, 0.24), transparent 75%),
+    radial-gradient(ellipse 90% 60% at 50% 100%, rgba(70, 0, 0, 0.20), transparent 75%);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+.animated-logo-text {
+  display: inline-flex;
+}
+
+.logo-letter {
+  font-family: "Segoe UI", "Segoe UI Variable", 'Space Grotesk', 'Inter', system-ui, sans-serif;;
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: letterWrite 2.5s ease-in-out infinite;
+}
+
+@keyframes letterWrite {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  10%,
+  65% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  85%,
+  100% {
+    opacity: 0;
+    transform: translateY(-5px);
   }
 }

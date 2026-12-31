@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
 import Globe, { type GlobeMethods } from 'react-globe.gl';
+
 import type { GlobeActivityCluster } from '@/types';
 import { GlobeFallback } from './GlobeFallback';
 
@@ -7,7 +16,11 @@ interface InteractiveGlobeProps {
   clusters: GlobeActivityCluster[];
   autoRotate: boolean;
   onSelectCluster?: (cluster: GlobeActivityCluster) => void;
-  focusCoords?: { lat: number; lng: number; altitude?: number } | null;
+  focusCoords?: {
+    lat: number;
+    lng: number;
+    altitude?: number;
+  } | null;
   height?: number;
   width?: number;
   resetSignal?: number;
@@ -16,19 +29,24 @@ interface InteractiveGlobeProps {
 function hasWebGL(): boolean {
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(
-      window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
+
+    const supported =
+      typeof window.WebGL2RenderingContext !== 'undefined' ||
+      typeof window.WebGLRenderingContext !== 'undefined';
+
+    if (!supported) return false;
+
+    const context =
+      canvas.getContext('webgl2') ||
+      canvas.getContext('webgl') ||
+      canvas.getContext('experimental-webgl');
+
+    return Boolean(context);
   } catch {
     return false;
   }
 }
 
-/**
- * Interactive 3D Earth powered by Three.js / react-globe.gl.
- * Always displays privacy-safe aggregated regional clusters — never individual GPS points.
- */
 export default function InteractiveGlobe({
   clusters,
   autoRotate,
@@ -39,54 +57,118 @@ export default function InteractiveGlobe({
   resetSignal = 0,
 }: InteractiveGlobeProps) {
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
-  const [webglReady] = useState(() => (typeof window !== 'undefined' ? hasWebGL() : false));
 
+  const [webglReady] = useState(() =>
+    typeof window !== 'undefined' ? hasWebGL() : false
+  );
+
+  // Create animated connections between different regions.
   const arcs = useMemo(() => {
-    const dhaka = clusters.find((c) => c.countryCode === 'BD' && c.regionName === 'Dhaka') || clusters[0];
-    if (!dhaka) return [];
-    return clusters
-      .filter((c) => c.id !== dhaka.id)
-      .slice(0, 7)
-      .map((target) => ({
-        startLat: dhaka.lat,
-        startLng: dhaka.lng,
-        endLat: target.lat,
-        endLng: target.lng,
-        color: target.countryCode === 'BD' ? ['#22d3ee', '#2dd4bf'] : ['#22d3ee', '#818cf8'],
-      }));
+    if (clusters.length < 2) return [];
+
+    const connections: {
+      startLat: number;
+      startLng: number;
+      endLat: number;
+      endLng: number;
+      color: string[];
+      initialGap: number;
+    }[] = [];
+
+    clusters.forEach((source, index) => {
+      [1, 2].forEach((offset) => {
+        const target =
+          clusters[(index + offset) % clusters.length];
+
+        if (!target || source.id === target.id) return;
+
+        connections.push({
+          startLat: source.lat,
+          startLng: source.lng,
+          endLat: target.lat,
+          endLng: target.lng,
+
+          color:
+            target.countryCode === 'BD'
+              ? ['#ef4444', '#f87171']
+              : ['#ef4444', '#b91c1c'],
+
+          initialGap: (index * 0.23 + offset * 0.35) % 1,
+        });
+      });
+    });
+
+    return connections;
   }, [clusters]);
 
-  useEffect(() => {
+  // Configure 3D globe rotation and mouse controls.
+  const configureControls = useCallback(() => {
     const globe = globeRef.current;
+
     if (!globe) return;
+
     const controls = globe.controls();
-    if (controls) {
-      controls.autoRotate = autoRotate;
-      controls.autoRotateSpeed = 0.55;
-      controls.enableDamping = true;
-      controls.minDistance = 175;
-      controls.maxDistance = 420;
-    }
+
+    if (!controls) return;
+
+    controls.autoRotate = autoRotate;
+    controls.autoRotateSpeed = 0.8;
+
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    controls.enableZoom = true;
+    controls.enablePan = false;
+
+    controls.minDistance = 175;
+    controls.maxDistance = 420;
   }, [autoRotate]);
 
   useEffect(() => {
+    configureControls();
+  }, [configureControls]);
+
+  // Focus selected region or return to default view.
+  const updateGlobeView = useCallback(() => {
     const globe = globeRef.current;
+
     if (!globe) return;
+
     if (focusCoords) {
       globe.pointOfView(
-        { lat: focusCoords.lat, lng: focusCoords.lng, altitude: focusCoords.altitude ?? 1.55 },
-        900
+        {
+          lat: focusCoords.lat,
+          lng: focusCoords.lng,
+          altitude: focusCoords.altitude ?? 1.55,
+        },
+        1000
       );
     } else {
-      // Center warmly around Bangladesh / South Asia
-      globe.pointOfView({ lat: 23.6, lng: 89.8, altitude: 2.15 }, 900);
+      globe.pointOfView(
+        {
+          lat: 23.6,
+          lng: 89.8,
+          altitude: 2.15,
+        },
+        1000
+      );
     }
-  }, [focusCoords, resetSignal]);
+  }, [focusCoords]);
 
+  useEffect(() => {
+    updateGlobeView();
+  }, [updateGlobeView, resetSignal]);
+
+  // Use SVG when WebGL is unavailable.
   if (!webglReady) {
     return (
       <div className="flex flex-col items-center justify-center gap-3">
-        <GlobeFallback clusters={clusters} onSelectCluster={onSelectCluster} />
+        <GlobeFallback
+          clusters={clusters}
+          onSelectCluster={onSelectCluster}
+          autoRotate={autoRotate}
+        />
+
         <p className="text-xs text-slate-400">
           Showing lightweight SVG globe (WebGL is disabled on this device).
         </p>
@@ -100,48 +182,117 @@ export default function InteractiveGlobe({
         ref={globeRef}
         width={width}
         height={height}
+
+        // Initialization
+        onGlobeReady={() => {
+          configureControls();
+          updateGlobeView();
+        }}
+
+        // Earth appearance
         backgroundColor="rgba(0,0,0,0)"
-        globeImageUrl="//unpkg.com/three-globe/example/img/earth-night.jpg"
-        bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
-        atmosphereColor="#22d3ee"
+        globeImageUrl="https://unpkg.com/three-globe/example/img/earth-night.jpg"
+        bumpImageUrl="https://unpkg.com/three-globe/example/img/earth-topology.png"
+
+        atmosphereColor="#ef4444"
         atmosphereAltitude={0.18}
         showGraticules={false}
+
+        // Activity points
         pointsData={clusters}
         pointLat="lat"
         pointLng="lng"
+
         pointColor={(obj) => {
-          const c = obj as GlobeActivityCluster;
-          return c.countryCode === 'BD' ? '#22d3ee' : '#818cf8';
+          const cluster = obj as GlobeActivityCluster;
+
+          return cluster.countryCode === 'BD'
+            ? '#ef4444'
+            : '#f87171';
         }}
+
         pointAltitude={(obj) => {
-          const c = obj as GlobeActivityCluster;
-          return Math.min(0.24, 0.04 + c.activeUsers * 0.004);
+          const cluster = obj as GlobeActivityCluster;
+
+          return Math.min(
+            0.24,
+            0.04 + cluster.activeUsers * 0.004
+          );
         }}
+
         pointRadius={(obj) => {
-          const c = obj as GlobeActivityCluster;
-          return Math.min(1.05, 0.35 + Math.sqrt(c.activeUsers) * 0.09);
+          const cluster = obj as GlobeActivityCluster;
+
+          return Math.min(
+            1.05,
+            0.35 + Math.sqrt(cluster.activeUsers) * 0.09
+          );
         }}
+
         pointLabel={(obj) => {
-          const c = obj as GlobeActivityCluster;
-          return `<div style="padding:8px 10px;border-radius:10px;background:#081024;border:1px solid rgba(34,211,238,0.3);color:#f1f5f9;font-family:Inter,sans-serif;font-size:12px;">
-            <strong>${c.regionName}, ${c.country}</strong><br/>
-            <span style="color:#67e8f9">~${c.activeUsers} active${c.isSampleData ? ' (sample)' : ''}</span>
-          </div>`;
+          const cluster = obj as GlobeActivityCluster;
+
+          const escapeHtml = (value: string) =>
+            value.replace(/[&<>"']/g, (char) => {
+              const entities: Record<string, string> = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+              };
+
+              return entities[char];
+            });
+
+          return `
+            <div style="
+              padding:10px 12px;
+              border-radius:10px;
+              background:#140909;
+              border:1px solid rgba(239,68,68,0.45);
+              color:#f1f5f9;
+              font-family:Segoe UI,sans-serif;
+              font-size:12px;
+            ">
+              <strong>
+                ${escapeHtml(cluster.regionName)}, ${escapeHtml(cluster.country)}
+              </strong>
+
+              <div style="
+                margin-top:4px;
+                color:#f87171;
+              ">
+                ~${cluster.activeUsers} active
+                ${cluster.isSampleData ? '(sample)' : ''}
+              </div>
+            </div>
+          `;
         }}
-        onPointClick={(obj) => onSelectCluster?.(obj as GlobeActivityCluster)}
+
+        onPointClick={(obj) => {
+          onSelectCluster?.(obj as GlobeActivityCluster);
+        }}
+
+        // Animated connections
         arcsData={arcs}
         arcColor="color"
-        arcDashLength={0.45}
-        arcDashGap={0.28}
-        arcDashAnimateTime={2600}
-        arcStroke={0.55}
+        arcDashLength={0.4}
+        arcDashGap={0.15}
+        arcDashInitialGap="initialGap"
+        arcDashAnimateTime={2200}
+        arcStroke={0.8}
+        arcAltitudeAutoScale={0.35}
+
+        // Pulsating activity rings
         ringsData={clusters}
         ringLat="lat"
         ringLng="lng"
-        ringColor={() => 'rgba(34,211,238,0.45)'}
+
+        ringColor={() => 'rgba(239,68,68,0.65)'}
         ringMaxRadius={3.2}
-        ringPropagationSpeed={1.6}
-        ringRepeatPeriod={2400}
+        ringPropagationSpeed={2.2}
+        ringRepeatPeriod={1800}
       />
     </div>
   );

@@ -6,37 +6,37 @@ export default {
     extend: {
       colors: {
         midnight: {
-          950: '#03060f',
-          900: '#050a18',
-          850: '#081024',
-          800: '#0c1630',
-          700: '#132042',
-          600: '#1e305e',
+          950: '#050505',
+          900: '#0a0707',
+          850: '#0e0808',
+          800: '#140909',
+          700: '#1f0b0b',
+          600: '#301010',
         },
         signal: {
-          cyan: '#22d3ee',
-          teal: '#2dd4bf',
-          indigo: '#818cf8',
-          violet: '#a78bfa',
-          amber: '#f59e0b',
+          cyan: '#ef4444',
+          teal: '#f87171',
+          indigo: '#dc2626',
+          violet: '#b91c1c',
+          amber: '#fca5a5',
           rose: '#fb7185',
         },
       },
       fontFamily: {
-        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        display: ["Segoe UI", "Segoe UI Variable", 'Plus Jakarta Sans', 'sans-serif', 'Outfit'],
+        sans: ["Segoe UI", "Segoe UI Variable", 'Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+        mono: ["Segoe UI", "Segoe UI Variable", "JetBrains Mono", 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       backgroundImage: {
         'radial-glow':
-          'radial-gradient(ellipse at center, rgba(34, 211, 238, 0.14) 0%, rgba(129, 140, 248, 0.06) 40%, transparent 72%)',
+          'radial-gradient(ellipse at center, rgba(239, 68, 68, 0.14) 0%, rgba(185, 28, 28, 0.06) 40%, transparent 72%)',
         'grid-subtle':
           'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
       },
       boxShadow: {
         glass: '0 8px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07)',
-        'signal-sm': '0 0 20px rgba(34, 211, 238, 0.18)',
-        'signal-lg': '0 0 44px rgba(34, 211, 238, 0.22)',
+        'signal-sm': '0 0 20px rgba(239, 68, 68, 0.18)',
+        'signal-lg': '0 0 44px rgba(239, 68, 68, 0.22)',
       },
       animation: {
         'pulse-slow': 'pulse 3.6s cubic-bezier(0.4, 0, 0.6, 1) infinite',

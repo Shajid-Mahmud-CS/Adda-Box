@@ -5,11 +5,11 @@ export type BadgeVariant = 'default' | 'cyan' | 'indigo' | 'amber' | 'rose' | 'e
 
 const badgeStyles: Record<BadgeVariant, string> = {
   default: 'bg-white/[0.06] text-slate-200 border-white/10',
-  cyan: 'bg-cyan-400/10 text-cyan-200 border-cyan-400/25',
-  indigo: 'bg-indigo-400/10 text-indigo-200 border-indigo-400/25',
-  amber: 'bg-amber-400/10 text-amber-200 border-amber-400/30',
-  rose: 'bg-rose-400/10 text-rose-200 border-rose-400/30',
-  emerald: 'bg-emerald-400/10 text-emerald-200 border-emerald-400/25',
+  cyan: 'bg-red-500/10 text-red-300 border-red-500/25',
+  indigo: 'bg-red-600/10 text-red-400 border-red-600/25',
+  amber: 'bg-red-400/10 text-red-300 border-red-400/30',
+  rose: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+  emerald: 'bg-red-500/10 text-red-400 border-red-500/25',
 };
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
