@@ -62,7 +62,7 @@ export default function InteractiveGlobe({
     typeof window !== 'undefined' ? hasWebGL() : false
   );
 
-  // Generate a worldwide geographic grid.
+  // Worldwide geographic hexagonal grid.
   const hexPoints = useMemo(() => {
     const points: Array<{
       lat: number;
@@ -70,7 +70,6 @@ export default function InteractiveGlobe({
       isActivity: boolean;
     }> = [];
 
-    // Background grid points.
     for (let lat = -78; lat <= 78; lat += 12) {
       const longitudeOffset = lat % 24 === 0 ? 0 : 6;
 
@@ -83,7 +82,6 @@ export default function InteractiveGlobe({
       }
     }
 
-    // Actual activity locations.
     clusters.forEach((cluster) => {
       points.push({
         lat: cluster.lat,
@@ -95,7 +93,7 @@ export default function InteractiveGlobe({
     return points;
   }, [clusters]);
 
-  // Create animated connections between different regions.
+  // Connections between regional locations.
   const arcs = useMemo(() => {
     if (clusters.length < 2) return [];
 
@@ -105,7 +103,6 @@ export default function InteractiveGlobe({
       endLat: number;
       endLng: number;
       color: string[];
-      initialGap: number;
     }[] = [];
 
     clusters.forEach((source, index) => {
@@ -120,13 +117,10 @@ export default function InteractiveGlobe({
           startLng: source.lng,
           endLat: target.lat,
           endLng: target.lng,
-
           color:
             target.countryCode === 'BD'
               ? ['#ef4444', '#f87171']
               : ['#ef4444', '#b91c1c'],
-
-          initialGap: 0,
         });
       });
     });
@@ -134,18 +128,15 @@ export default function InteractiveGlobe({
     return connections;
   }, [clusters]);
 
-  // Configure 3D globe rotation and mouse controls.
+  // Configure globe controls.
   const configureControls = useCallback(() => {
     const globe = globeRef.current;
-
     if (!globe) return;
 
     const controls = globe.controls();
-
     if (!controls) return;
 
     controls.enabled = true;
-
     controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.8;
 
@@ -165,38 +156,32 @@ export default function InteractiveGlobe({
     configureControls();
   }, [configureControls]);
 
-  // Focus selected region or return to default view.
+  // Apply camera position whenever zoom, selection or reset changes.
   const updateGlobeView = useCallback(() => {
     const globe = globeRef.current;
-
     if (!globe) return;
 
-    if (focusCoords) {
-      globe.pointOfView(
-        {
-          lat: focusCoords.lat,
-          lng: focusCoords.lng,
-          altitude: focusCoords.altitude ?? 1.55,
-        },
-        1000
-      );
-    } else {
-      globe.pointOfView(
-        {
-          lat: 23.6,
-          lng: 89.8,
-          altitude: 2.1,
-        },
-        1000
-      );
-    }
+    const view = focusCoords ?? {
+      lat: 23.6,
+      lng: 89.8,
+      altitude: 2.1,
+    };
+
+    globe.pointOfView(
+      {
+        lat: view.lat,
+        lng: view.lng,
+        altitude: view.altitude ?? 2.1,
+      },
+      700,
+    );
   }, [focusCoords]);
 
   useEffect(() => {
     updateGlobeView();
   }, [updateGlobeView, resetSignal]);
 
-  // Use SVG when WebGL is unavailable.
+  // SVG fallback when WebGL is unavailable.
   if (!webglReady) {
     return (
       <div className="flex flex-col items-center justify-center gap-3">
@@ -228,43 +213,32 @@ export default function InteractiveGlobe({
         hexBinPointsData={hexPoints}
         hexBinPointLat="lat"
         hexBinPointLng="lng"
-
         hexBinPointWeight={(obj) => {
-          const point = obj as {
-            isActivity: boolean;
-          };
-
+          const point = obj as { isActivity: boolean };
           return point.isActivity ? 5 : 1;
         }}
-
         hexBinResolution={3}
-
         hexTopColor={(bin: any) => {
           const hasActivity = bin.points.some(
-            (point: { isActivity: boolean }) =>
-              point.isActivity
+            (point: { isActivity: boolean }) => point.isActivity
           );
 
           return hasActivity
             ? '#ef4444'
             : 'rgba(248,113,113,0.13)';
         }}
-
         hexSideColor={(bin: any) => {
           const hasActivity = bin.points.some(
-            (point: { isActivity: boolean }) =>
-              point.isActivity
+            (point: { isActivity: boolean }) => point.isActivity
           );
 
           return hasActivity
             ? '#991b1b'
             : 'rgba(127,29,29,0.12)';
         }}
-
         hexAltitude={0.006}
         hexBinMerge={false}
 
-        // Initialization.
         onGlobeReady={() => {
           configureControls();
           updateGlobeView();
@@ -274,42 +248,35 @@ export default function InteractiveGlobe({
         backgroundColor="rgba(0,0,0,0)"
         globeImageUrl="https://unpkg.com/three-globe/example/img/earth-night.jpg"
         bumpImageUrl="https://unpkg.com/three-globe/example/img/earth-topology.png"
-
         atmosphereColor="#ef4444"
         atmosphereAltitude={0.18}
         showGraticules={false}
+        showAtmosphere={true}
 
         // Activity points.
         pointsData={clusters}
         pointLat="lat"
         pointLng="lng"
-
         pointColor={(obj) => {
           const cluster = obj as GlobeActivityCluster;
-
           return cluster.countryCode === 'BD'
             ? '#ef4444'
             : '#f87171';
         }}
-
         pointAltitude={(obj) => {
           const cluster = obj as GlobeActivityCluster;
-
           return Math.min(
             0.24,
             0.04 + cluster.activeUsers * 0.004
           );
         }}
-
         pointRadius={(obj) => {
           const cluster = obj as GlobeActivityCluster;
-
           return Math.min(
             1.05,
             0.35 + Math.sqrt(cluster.activeUsers) * 0.09
           );
         }}
-
         pointLabel={(obj) => {
           const cluster = obj as GlobeActivityCluster;
 
@@ -339,7 +306,6 @@ export default function InteractiveGlobe({
               <strong>
                 ${escapeHtml(cluster.regionName)}, ${escapeHtml(cluster.country)}
               </strong>
-
               <div style="
                 margin-top:4px;
                 color:#f87171;
@@ -350,28 +316,24 @@ export default function InteractiveGlobe({
             </div>
           `;
         }}
-
         onPointClick={(obj) => {
           onSelectCluster?.(obj as GlobeActivityCluster);
         }}
 
-        // Complete continuous connections.
+        // Animated travelling connections.
         arcsData={arcs}
         arcColor="color"
-        arcDashLength={1}
-        arcDashGap={0}
+        arcDashLength={0.18}
+        arcDashGap={0.82}
         arcDashInitialGap={0}
-        arcDashAnimateTime={0}
-        arcStroke={0.8}
+        arcDashAnimateTime={1800}
+        arcStroke={1.1}
         arcAltitudeAutoScale={0.35}
-
-        showAtmosphere={true}
 
         // Pulsating activity rings.
         ringsData={clusters}
         ringLat="lat"
         ringLng="lng"
-
         ringColor={() => 'rgba(239,68,68,0.65)'}
         ringMaxRadius={3.2}
         ringPropagationSpeed={2.2}

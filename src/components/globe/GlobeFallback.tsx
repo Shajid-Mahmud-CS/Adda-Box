@@ -1,3 +1,4 @@
+
 import { countryCodeToFlag } from '@/lib/utils';
 import type { GlobeActivityCluster } from '@/types';
 import { motion, useAnimationControls } from 'framer-motion';
@@ -43,21 +44,16 @@ export function GlobeFallback({
   const cy = 200;
   const radius = 154;
 
-  // Project latitude and longitude onto the globe.
   const project = (lat: number, lng: number) => {
     const centerLng = 80;
-
     const dLng = ((lng - centerLng) * Math.PI) / 180;
     const latRad = (lat * Math.PI) / 180;
 
     const cosC = Math.cos(latRad) * Math.cos(dLng);
 
-    const x = cx + radius * Math.cos(latRad) * Math.sin(dLng);
-    const y = cy - radius * Math.sin(latRad);
-
     return {
-      x,
-      y,
+      x: cx + radius * Math.cos(latRad) * Math.sin(dLng),
+      y: cy - radius * Math.sin(latRad),
       visible: cosC > -0.15,
     };
   };
@@ -69,7 +65,50 @@ export function GlobeFallback({
     }))
     .filter((item) => item.point.visible);
 
-  // Generate curved connections between locations.
+  // Generate filled hexagonal grid cells.
+  const hexCells: Array<{
+    key: string;
+    points: string;
+    active: boolean;
+  }> = [];
+
+  const hexSize = 9;
+  const horizontalSpacing = hexSize * 1.75;
+  const verticalSpacing = hexSize * 1.5;
+
+  let row = 0;
+
+  for (let y = cy - radius + 8; y <= cy + radius - 8; y += verticalSpacing) {
+    const offset = row % 2 === 0 ? 0 : horizontalSpacing / 2;
+
+    for (
+      let x = cx - radius + 8 + offset;
+      x <= cx + radius - 8;
+      x += horizontalSpacing
+    ) {
+      const distanceFromCenter = Math.hypot(x - cx, y - cy);
+
+      if (distanceFromCenter > radius - 8) continue;
+
+      const isActive = visibleClusters.some(({ point }) => {
+        return Math.hypot(point.x - x, point.y - y) < 30;
+      });
+
+      const vertices = Array.from({ length: 6 }, (_, i) => {
+        const angle = (Math.PI / 3) * i;
+        return `${x + hexSize * Math.cos(angle)},${y + hexSize * Math.sin(angle)}`;
+      });
+
+      hexCells.push({
+        key: `hex-${row}-${Math.round(x)}`,
+        points: vertices.join(' '),
+        active: isActive,
+      });
+    }
+
+    row++;
+  }
+
   const createCurve = (
     x1: number,
     y1: number,
@@ -85,7 +124,6 @@ export function GlobeFallback({
 
     const distance = Math.sqrt(dx * dx + dy * dy) || 1;
     const curveHeight = Math.min(45, distance * 0.22);
-
     const direction = index % 2 === 0 ? -1 : 1;
 
     const controlX = mx - (dy / distance) * curveHeight * direction;
@@ -106,7 +144,7 @@ export function GlobeFallback({
         style={{
           transform: `scale(${2.1 / Math.max(zoom, 0.1)})`,
           transformOrigin: 'center center',
-          transition: 'transform 300ms ease',
+          transition: 'transform 350ms ease',
         }}
         role="img"
         aria-label="Animated regional activity globe"
@@ -143,9 +181,7 @@ export function GlobeFallback({
           cy="200"
           r="186"
           fill="url(#globe-atmo)"
-          animate={{
-            opacity: [0.7, 1, 0.7],
-          }}
+          animate={{ opacity: [0.7, 1, 0.7] }}
           transition={{
             duration: 4,
             repeat: Infinity,
@@ -190,11 +226,28 @@ export function GlobeFallback({
         {/* Rotating globe contents */}
         <motion.g
           animate={rotationControls}
-          style={{
-            transformOrigin: '200px 200px',
-          }}
+          style={{ transformOrigin: '200px 200px' }}
         >
           <g clipPath="url(#globe-clip)">
+            {/* Filled red hexagonal grid */}
+            {hexCells.map((cell) => (
+              <polygon
+                key={cell.key}
+                points={cell.points}
+                fill={
+                  cell.active
+                    ? 'rgba(239,68,68,0.27)'
+                    : 'rgba(185,28,28,0.10)'
+                }
+                stroke={
+                  cell.active
+                    ? 'rgba(248,113,113,0.55)'
+                    : 'rgba(248,113,113,0.20)'
+                }
+                strokeWidth={cell.active ? 0.8 : 0.5}
+              />
+            ))}
+
             {/* Latitude lines */}
             {[-75, -60, -30, 0, 30, 60, 75].map((lat) => {
               const y =
@@ -211,7 +264,7 @@ export function GlobeFallback({
                   rx={rx}
                   ry={Math.max(5, rx * 0.14)}
                   fill="none"
-                  stroke="rgba(248,113,113,0.16)"
+                  stroke="rgba(248,113,113,0.22)"
                   strokeWidth="0.9"
                 />
               );
@@ -226,24 +279,21 @@ export function GlobeFallback({
                 rx={Math.abs(lng) * 1.9 + 24}
                 ry="154"
                 fill="none"
-                stroke="rgba(248,113,113,0.12)"
+                stroke="rgba(248,113,113,0.18)"
                 strokeWidth="0.9"
               />
             ))}
 
-            {/* Continuous animated connections */}
+            {/* Continuous connections with travelling red signals */}
             {visibleClusters.length > 1 &&
               visibleClusters.flatMap((item, index) =>
                 [1, 2].map((offset) => {
                   const next =
                     visibleClusters[
-                      (index + offset) % visibleClusters.length
+                    (index + offset) % visibleClusters.length
                     ];
 
-                  if (
-                    !next ||
-                    item.cluster.id === next.cluster.id
-                  ) {
+                  if (!next || item.cluster.id === next.cluster.id) {
                     return null;
                   }
 
@@ -259,33 +309,41 @@ export function GlobeFallback({
                     <g
                       key={`connection-${item.cluster.id}-${next.cluster.id}`}
                     >
-                      {/* Complete continuous connection */}
+                      {/* Always-visible complete line */}
                       <path
                         d={curve}
                         fill="none"
-                        stroke="rgba(239,68,68,0.65)"
-                        strokeWidth="1.5"
+                        stroke="rgba(239,68,68,0.55)"
+                        strokeWidth="1.4"
                         strokeLinecap="round"
                       />
 
-                      {/* Subtle animated glow */}
+                      {/* Moving signal travelling along the line */}
                       <motion.path
                         d={curve}
                         fill="none"
-                        stroke="#ef4444"
-                        strokeWidth="2"
+                        stroke="#ff5555"
+                        strokeWidth="2.5"
                         strokeLinecap="round"
+                        strokeDasharray="0.16 0.84"
+                        pathLength={1}
                         filter="url(#globe-red-glow)"
                         animate={{
-                          opacity: autoRotate
-                            ? [0.35, 0.85, 0.35]
-                            : 0.5,
+                          strokeDashoffset: autoRotate ? [1, 0] : 0,
+                          opacity: autoRotate ? [0.5, 1, 0.5] : 0.6,
                         }}
                         transition={{
-                          duration: 2.5 + offset * 0.4,
-                          repeat: autoRotate ? Infinity : 0,
-                          ease: 'easeInOut',
-                          delay: index * 0.2,
+                          strokeDashoffset: {
+                            duration: 2.2 + offset * 0.4,
+                            repeat: autoRotate ? Infinity : 0,
+                            ease: 'linear',
+                            delay: index * 0.2,
+                          },
+                          opacity: {
+                            duration: 2.2,
+                            repeat: autoRotate ? Infinity : 0,
+                            ease: 'easeInOut',
+                          },
                         }}
                       />
                     </g>
@@ -311,7 +369,6 @@ export function GlobeFallback({
                     onSelectCluster ? 'cursor-pointer' : undefined
                   }
                 >
-                  {/* Pulsating outer halo */}
                   <motion.circle
                     cx={pt.x}
                     cy={pt.y}
@@ -338,7 +395,6 @@ export function GlobeFallback({
                     }}
                   />
 
-                  {/* Main point */}
                   <circle
                     cx={pt.x}
                     cy={pt.y}
@@ -348,7 +404,6 @@ export function GlobeFallback({
                     strokeWidth="1.5"
                   />
 
-                  {/* Selected marker */}
                   {isSelected && (
                     <motion.circle
                       cx={pt.x}
@@ -357,9 +412,7 @@ export function GlobeFallback({
                       fill="none"
                       stroke="#fca5a5"
                       strokeWidth="1.5"
-                      animate={{
-                        opacity: [0.5, 1, 0.5],
-                      }}
+                      animate={{ opacity: [0.5, 1, 0.5] }}
                       transition={{
                         duration: 1.8,
                         repeat: Infinity,
@@ -367,7 +420,6 @@ export function GlobeFallback({
                     />
                   )}
 
-                  {/* Dhaka label */}
                   {!compact &&
                     isBD &&
                     cluster.regionName === 'Dhaka' && (
