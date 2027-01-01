@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -34,6 +35,16 @@ export function HowItWorksPage() {
     return () => window.clearInterval(typingInterval);
   }, []);
 
+  const [activeStep, setActiveStep] = useState(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % 3);
+    }, 1800);
+
+    return () => window.clearInterval(interval);
+  }, []);
+
   const steps = [
     {
       icon: MapPin,
@@ -53,79 +64,101 @@ export function HowItWorksPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-9xl px-4 py-14 sm:px-6 lg:px-7 space-y-12">
+    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-7 space-y-12">
 
       {/* HERO SECTION */}
-      <div className="space-y-4 text-center max-w-3xl mx-auto animate-[fadeUp_0.8s_ease-out_both]">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1.2, ease: 'easeInOut' }}
+        className="space-y-4 text-center max-w-3xl mx-auto"
+      >
 
-        <div className="animate-[fadeUp_0.7s_ease-out_both]">
+        <div>
           <Badge variant="cyan" className="mb-4">
             How It Works &amp; Flow
           </Badge>
         </div>
 
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-100 animate-[fadeUp_0.9s_ease-out_both]">
-          How ADDA BOX{' '}
-          <span className="text-red-500">B</span>
-          <span className="text-green-400">D</span> Works
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-100">
+          Start you adda Today !
         </h1>
 
         <p className="text-slate-400 text-md w-full min-h-[48px] leading-relaxed">
           {displayedText}
         </p>
-      </div>
+      </motion.div>
 
       {/* PROCESS CARDS */}
       <div className="grid gap-5 md:grid-cols-3 mx-0 md:mx-8">
 
         {steps.map((item, index) => (
-          <Card
+          <motion.div
             key={item.title}
-            className={`
-              group relative overflow-hidden
-              space-y-4
-              border border-white/[0.07]
-              shadow-white shadow-sm
-              transition-all duration-500 ease-out
-              hover:-translate-y-2
-              hover:border-red-500/30
-              hover:shadow-red-600/20
-              hover:shadow-xl
-              animate-[fadeUp_0.8s_ease-out_both]
-            `}
-            style={{
-              animationDelay: `${0.25 + index * 0.18}s`,
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              duration: 0.9,
+              delay: 0.2 + index * 0.15,
+              ease: 'easeInOut',
             }}
           >
+            <Card
+              className={`
+                group relative overflow-hidden
+                space-y-4
+                border border-white/[0.07]
+                shadow-gray-800 shadow-sm
+                transition-all duration-500 ease-out
+                hover:-translate-y-2
+                hover:border-red-500/30
+                hover:shadow-red-600/20
+                hover:shadow-xl
+                ${activeStep === index
+                  ? 'scale-105 -translate-y-2 border-red-500/30 shadow-red-600/20 shadow-xl'
+                  : 'scale-100'
+                }
+              `}
+              style={{
+                animationDelay: `${0.25 + index * 0.18}s`,
+              }}
+            >
 
-            {/* Subtle hover glow */}
-            <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-red-500/[0.04] blur-3xl transition-all duration-500 group-hover:bg-red-500/[0.12]" />
+              {/* Subtle hover glow */}
+              <div className="absolute -right-12 -top-12 h-30 w-32 rounded-full bg-red-500/[0.04] blur-3xl transition-all duration-500 group-hover:bg-red-500/[0.12]" />
 
-            {/* ICON */}
-            <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.02] border border-white/[0.07] transition-all duration-500 group-hover:border-red-500/30 group-hover:bg-red-500/[0.06] group-hover:scale-110">
+              {/* ICON */}
+              <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.02] border border-white/[0.07] transition-all duration-500 group-hover:border-red-500/30 group-hover:bg-red-500/[0.06] group-hover:scale-110">
 
-              <item.icon className="h-5 w-5 text-red-500 transition-transform duration-500 group-hover:scale-110" />
+                <item.icon className="h-5 w-5 text-red-500 transition-transform duration-500 group-hover:scale-110" />
 
-            </div>
+              </div>
 
-            {/* TEXT */}
-            <h2 className="relative font-display text-lg font-semibold text-white transition-colors duration-300 group-hover:text-red-400">
-              {item.title}
-            </h2>
+              {/* TEXT */}
+              <h2 className="relative font-display text-lg font-semibold text-white transition-colors duration-300 group-hover:text-red-400">
+                {item.title}
+              </h2>
 
-            <p className="relative text-sm leading-relaxed text-slate-400">
-              {item.body}
-            </p>
+              <p className="relative text-sm leading-relaxed text-slate-400">
+                {item.body}
+              </p>
 
-          </Card>
+            </Card>
+          </motion.div>
         ))}
 
       </div>
 
       {/* ACTION BUTTONS */}
-      <div
-        className="flex flex-wrap items-center justify-center gap-3 animate-[fadeUp_0.9s_ease-out_both]"
-        style={{ animationDelay: '0.85s' }}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{
+          duration: 1,
+          delay: 0.7,
+          ease: 'easeInOut',
+        }}
+        className="flex flex-wrap items-center justify-center gap-3"
       >
 
         <Link to="/matching">
@@ -149,7 +182,7 @@ export function HowItWorksPage() {
           </Button>
         </Link>
 
-      </div>
+      </motion.div>
 
     </div>
   );

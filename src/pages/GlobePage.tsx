@@ -131,7 +131,7 @@ export function GlobePage() {
             )}
           </div>
 
-          <h1 className="font-display text-3xl font-bold text-white sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold text-slate-100 sm:text-4xl">
             Explore Global Activity
           </h1>
 
@@ -149,7 +149,7 @@ export function GlobePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Globe viewport */}
-        <Card className="globe-viewport-enter relative flex min-h-[460px] flex-col items-center justify-between overflow-hidden p-4 sm:p-6 lg:col-span-8">
+        <Card className="globe-viewport-enter shadow-lg shadow-red-600/10 relative flex min-h-[460px] flex-col items-center justify-between overflow-hidden p-4 sm:p-6 lg:col-span-8 bg-black/80">
           {/* Globe controls */}
           <div className="z-10 mb-3 flex w-full flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
@@ -285,8 +285,8 @@ export function GlobePage() {
                   setSelected(null);
                 }}
                 className={`globe-interactive rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${countryFilter === 'ALL'
-                    ? 'border-red-400/50 bg-transparent text-slate-300'
-                    : 'border-white/10 text-slate-400 hover:text-white'
+                  ? 'border-red-400/50 bg-transparent text-slate-300'
+                  : 'border-white/10 text-slate-400 hover:text-white'
                   }`}
               >
                 All ({clusters.length})
@@ -301,8 +301,8 @@ export function GlobePage() {
                     setSelected(null);
                   }}
                   className={`globe-interactive rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${countryFilter === code
-                      ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
-                      : 'border-white/10 text-slate-400 hover:text-white'
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
+                    : 'border-white/10 text-slate-400 hover:text-white'
                     }`}
                 >
                   {countryCodeToFlag(code)} {name}
@@ -313,7 +313,7 @@ export function GlobePage() {
 
           {/* Selected region */}
           {selected && (
-            <Card className="globe-selected-enter space-y-3 border-cyan-400/30 p-5">
+            <Card className="globe-selected-enter space-y-3 shadow-md shadow-red-600/10 p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-xs font-medium text-red-300">
@@ -358,7 +358,7 @@ export function GlobePage() {
           )}
 
           {/* Regional clusters */}
-          <Card className="space-y-3 p-5">
+          <Card className="space-y-3 p-5 shadow-md shadow-red-600/10">
             <h2 className="text-sm font-semibold text-white">
               Regional Clusters
             </h2>
@@ -370,15 +370,15 @@ export function GlobePage() {
                   type="button"
                   onClick={() => setSelected(cluster)}
                   className={`globe-interactive flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${selected?.id === cluster.id
-                      ? 'border-red-400/50 bg-red-400/10'
-                      : 'border-white/[0.06] bg-midnight-950/40 hover:border-white/15'
+                    ? 'border-red-400/50 bg-red-400/10'
+                    : 'border-white/[0.06] bg-midnight-950/40 hover:border-white/15'
                     }`}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <MapPin
                       className={`h-3.5 w-3.5 shrink-0 ${cluster.countryCode === 'BD'
-                          ? 'text-red-300'
-                          : 'text-blue-300'
+                        ? 'text-red-300'
+                        : 'text-blue-300'
                         }`}
                     />
 

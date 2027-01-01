@@ -105,12 +105,12 @@ export function MatchingPage() {
   const currentStage = stages[currentStageIndex] || stages[0];
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="text-center mb-10 space-y-3">
         <Badge variant={APP_MODE === 'live' ? 'emerald' : 'amber'}>
           {APP_MODE === 'live' ? 'Live PostGIS Queue' : 'Development Mode · Simulated Match'}
         </Badge>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-white">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-100">
           {isSearching ? 'Finding your next conversation' : 'Ready to meet a stranger?'}
         </h1>
         <p className="text-sm sm:text-base text-slate-400 max-w-xl mx-auto">
@@ -143,13 +143,12 @@ export function MatchingPage() {
                         key={m.id}
                         type="button"
                         onClick={() => updatePreferences({ matchingMode: m.id })}
-                        className={`rounded-xl border p-3.5 text-left transition-all focus-ring ${
-                          active
-                            ? 'border-cyan-400/60 bg-cyan-400/10 shadow-signal-sm'
-                            : 'border-white/[0.08] bg-midnight-950/50 hover:border-white/20'
-                        }`}
+                        className={`rounded-xl border p-3.5 text-left transition-all focus-ring ${active
+                          ? 'border-red-400/60  shadow-signal-sm'
+                          : 'border-white/[0.08] bg-midnight-950/50 hover:border-white/20'
+                          }`}
                       >
-                        <m.icon className={`h-4 w-4 mb-2 ${active ? 'text-cyan-300' : 'text-slate-400'}`} />
+                        <m.icon className={`h-4 w-4 mb-2 ${active ? 'text-red-500' : 'text-slate-400'}`} />
                         <p className="text-sm font-semibold text-white">{m.title}</p>
                         <p className="mt-0.5 text-[11px] text-slate-400">{m.subtitle}</p>
                       </button>
@@ -204,7 +203,7 @@ export function MatchingPage() {
                     onClick={handleRequestGps}
                     loading={locating}
                   >
-                    <Navigation className="h-3.5 w-3.5 text-cyan-300" />
+                    <Navigation className="h-3.5 w-3.5 text-red-500" />
                     Use My Approximate Location
                   </Button>
                   <span className="text-[11px] text-slate-500">
@@ -250,11 +249,10 @@ export function MatchingPage() {
                   return (
                     <div
                       key={s.stage}
-                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs border ${
-                        isStart
-                          ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-100'
-                          : 'border-white/[0.05] bg-midnight-950/40 text-slate-400'
-                      }`}
+                      className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs border ${isStart
+                        ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-100'
+                        : 'border-white/[0.05] bg-midnight-950/40 text-slate-400'
+                        }`}
                     >
                       <span className="flex items-center gap-2">
                         <span className="font-mono text-[10px] opacity-75">#{s.stage}</span>
@@ -330,13 +328,12 @@ export function MatchingPage() {
                     <div
                       key={s.stage}
                       title={`${s.label}: ${s.description}`}
-                      className={`h-2 rounded-full transition-all duration-500 ${
-                        idx < currentStageIndex
-                          ? 'bg-teal-400'
-                          : idx === currentStageIndex
-                            ? 'bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.8)]'
-                            : 'bg-white/10'
-                      }`}
+                      className={`h-2 rounded-full transition-all duration-500 ${idx < currentStageIndex
+                        ? 'bg-teal-400'
+                        : idx === currentStageIndex
+                          ? 'bg-cyan-300 shadow-[0_0_10px_rgba(34,211,238,0.8)]'
+                          : 'bg-white/10'
+                        }`}
                     />
                   ))}
                 </div>
