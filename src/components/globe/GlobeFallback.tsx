@@ -9,6 +9,7 @@ interface GlobeFallbackProps {
   selectedId?: string | null;
   compact?: boolean;
   autoRotate?: boolean;
+  zoom?: number;
 }
 
 export function GlobeFallback({
@@ -17,6 +18,7 @@ export function GlobeFallback({
   selectedId,
   compact = false,
   autoRotate = true,
+  zoom = 2.1,
 }: GlobeFallbackProps) {
   const rotationControls = useAnimationControls();
 
@@ -36,6 +38,7 @@ export function GlobeFallback({
 
     return () => rotationControls.stop();
   }, [autoRotate, rotationControls]);
+
   const cx = 200;
   const cy = 200;
   const radius = 154;
@@ -92,7 +95,7 @@ export function GlobeFallback({
   };
 
   return (
-    <div className="relative flex w-full items-center justify-center">
+    <div className="relative flex w-full items-center justify-center overflow-hidden">
       <svg
         viewBox="0 0 410 410"
         className={
@@ -100,6 +103,11 @@ export function GlobeFallback({
             ? 'h-[320px] w-[320px] sm:h-[390px] sm:w-[390px]'
             : 'h-[380px] w-[380px] sm:h-[460px] sm:w-[460px]'
         }
+        style={{
+          transform: `scale(${2.1 / Math.max(zoom, 0.1)})`,
+          transformOrigin: 'center center',
+          transition: 'transform 300ms ease',
+        }}
         role="img"
         aria-label="Animated regional activity globe"
       >
@@ -181,13 +189,11 @@ export function GlobeFallback({
 
         {/* Rotating globe contents */}
         <motion.g
-
           animate={rotationControls}
           style={{
             transformOrigin: '200px 200px',
           }}
         >
-
           <g clipPath="url(#globe-clip)">
             {/* Latitude lines */}
             {[-75, -60, -30, 0, 30, 60, 75].map((lat) => {
@@ -225,13 +231,13 @@ export function GlobeFallback({
               />
             ))}
 
-            {/* Animated connections */}
+            {/* Continuous animated connections */}
             {visibleClusters.length > 1 &&
               visibleClusters.flatMap((item, index) =>
                 [1, 2].map((offset) => {
                   const next =
                     visibleClusters[
-                    (index + offset) % visibleClusters.length
+                      (index + offset) % visibleClusters.length
                     ];
 
                   if (
@@ -253,38 +259,33 @@ export function GlobeFallback({
                     <g
                       key={`connection-${item.cluster.id}-${next.cluster.id}`}
                     >
-                      {/* Connection base */}
+                      {/* Complete continuous connection */}
                       <path
                         d={curve}
                         fill="none"
-                        stroke="rgba(239,68,68,0.25)"
-                        strokeWidth="1.2"
-                        strokeDasharray="3 5"
+                        stroke="rgba(239,68,68,0.65)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
                       />
 
-                      {/* Moving signal */}
+                      {/* Subtle animated glow */}
                       <motion.path
                         d={curve}
                         fill="none"
                         stroke="#ef4444"
-                        strokeWidth="2.5"
+                        strokeWidth="2"
                         strokeLinecap="round"
-                        strokeDasharray="0.12 0.88"
-                        pathLength={1}
                         filter="url(#globe-red-glow)"
                         animate={{
-                          strokeDashoffset: autoRotate
-                            ? [1, 0]
-                            : 0,
                           opacity: autoRotate
-                            ? [0.3, 1, 0.3]
-                            : 0.7,
+                            ? [0.35, 0.85, 0.35]
+                            : 0.5,
                         }}
                         transition={{
-                          duration: 2.2 + offset * 0.5,
+                          duration: 2.5 + offset * 0.4,
                           repeat: autoRotate ? Infinity : 0,
-                          ease: 'linear',
-                          delay: index * 0.25,
+                          ease: 'easeInOut',
+                          delay: index * 0.2,
                         }}
                       />
                     </g>

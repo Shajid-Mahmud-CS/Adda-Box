@@ -62,6 +62,39 @@ export default function InteractiveGlobe({
     typeof window !== 'undefined' ? hasWebGL() : false
   );
 
+  // Generate a worldwide geographic grid.
+  const hexPoints = useMemo(() => {
+    const points: Array<{
+      lat: number;
+      lng: number;
+      isActivity: boolean;
+    }> = [];
+
+    // Background grid points.
+    for (let lat = -78; lat <= 78; lat += 12) {
+      const longitudeOffset = lat % 24 === 0 ? 0 : 6;
+
+      for (let lng = -180; lng < 180; lng += 12) {
+        points.push({
+          lat,
+          lng: lng + longitudeOffset,
+          isActivity: false,
+        });
+      }
+    }
+
+    // Actual activity locations.
+    clusters.forEach((cluster) => {
+      points.push({
+        lat: cluster.lat,
+        lng: cluster.lng,
+        isActivity: true,
+      });
+    });
+
+    return points;
+  }, [clusters]);
+
   // Create animated connections between different regions.
   const arcs = useMemo(() => {
     if (clusters.length < 2) return [];
@@ -93,7 +126,7 @@ export default function InteractiveGlobe({
               ? ['#ef4444', '#f87171']
               : ['#ef4444', '#b91c1c'],
 
-          initialGap: (index * 0.23 + offset * 0.35) % 1,
+          initialGap: 0,
         });
       });
     });
@@ -111,6 +144,8 @@ export default function InteractiveGlobe({
 
     if (!controls) return;
 
+    controls.enabled = true;
+
     controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.8;
 
@@ -122,6 +157,8 @@ export default function InteractiveGlobe({
 
     controls.minDistance = 175;
     controls.maxDistance = 420;
+
+    controls.update();
   }, [autoRotate]);
 
   useEffect(() => {
@@ -148,7 +185,7 @@ export default function InteractiveGlobe({
         {
           lat: 23.6,
           lng: 89.8,
-          altitude: 2.15,
+          altitude: 2.1,
         },
         1000
       );
@@ -164,9 +201,11 @@ export default function InteractiveGlobe({
     return (
       <div className="flex flex-col items-center justify-center gap-3">
         <GlobeFallback
+          key={resetSignal}
           clusters={clusters}
           onSelectCluster={onSelectCluster}
           autoRotate={autoRotate}
+          zoom={focusCoords?.altitude ?? 2.1}
         />
 
         <p className="text-xs text-slate-400">
@@ -184,25 +223,54 @@ export default function InteractiveGlobe({
         height={height}
         animateIn={true}
         enablePointerInteraction={true}
-        // Red geographic grid cells
-        hexBinPointsData={clusters}
+
+        // Worldwide hexagonal geographic grid.
+        hexBinPointsData={hexPoints}
         hexBinPointLat="lat"
         hexBinPointLng="lng"
-        hexBinPointWeight={() => 1}
+
+        hexBinPointWeight={(obj) => {
+          const point = obj as {
+            isActivity: boolean;
+          };
+
+          return point.isActivity ? 5 : 1;
+        }}
 
         hexBinResolution={3}
-        hexTopColor={() => '#ef4444'}
-        hexSideColor={() => '#991b1b'}
-        hexAltitude={0.012}
-        hexBinMerge={true}
 
-        // Initialization
+        hexTopColor={(bin: any) => {
+          const hasActivity = bin.points.some(
+            (point: { isActivity: boolean }) =>
+              point.isActivity
+          );
+
+          return hasActivity
+            ? '#ef4444'
+            : 'rgba(248,113,113,0.13)';
+        }}
+
+        hexSideColor={(bin: any) => {
+          const hasActivity = bin.points.some(
+            (point: { isActivity: boolean }) =>
+              point.isActivity
+          );
+
+          return hasActivity
+            ? '#991b1b'
+            : 'rgba(127,29,29,0.12)';
+        }}
+
+        hexAltitude={0.006}
+        hexBinMerge={false}
+
+        // Initialization.
         onGlobeReady={() => {
           configureControls();
           updateGlobeView();
         }}
 
-        // Earth appearance
+        // Earth appearance.
         backgroundColor="rgba(0,0,0,0)"
         globeImageUrl="https://unpkg.com/three-globe/example/img/earth-night.jpg"
         bumpImageUrl="https://unpkg.com/three-globe/example/img/earth-topology.png"
@@ -211,7 +279,7 @@ export default function InteractiveGlobe({
         atmosphereAltitude={0.18}
         showGraticules={false}
 
-        // Activity points
+        // Activity points.
         pointsData={clusters}
         pointLat="lat"
         pointLng="lng"
@@ -287,18 +355,19 @@ export default function InteractiveGlobe({
           onSelectCluster?.(obj as GlobeActivityCluster);
         }}
 
-        // Animated connections
+        // Complete continuous connections.
         arcsData={arcs}
         arcColor="color"
-        arcDashLength={1} //0.4
-        arcDashGap={0} //.15
-        arcDashInitialGap="initialGap"
-        arcDashAnimateTime={0} //2200
+        arcDashLength={1}
+        arcDashGap={0}
+        arcDashInitialGap={0}
+        arcDashAnimateTime={0}
         arcStroke={0.8}
         arcAltitudeAutoScale={0.35}
+
         showAtmosphere={true}
 
-        // Pulsating activity rings
+        // Pulsating activity rings.
         ringsData={clusters}
         ringLat="lat"
         ringLng="lng"
