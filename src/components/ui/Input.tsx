@@ -116,9 +116,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       onChange,
       disabled,
       name,
-      required,
-      ...props
-    },
+      required    },
     forwardedRef
   ) => {
     const fieldId = id || name;
