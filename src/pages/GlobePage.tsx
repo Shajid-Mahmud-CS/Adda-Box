@@ -159,16 +159,16 @@ export function GlobePage() {
           {/* Activity Legend */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-5 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
+              <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
               Bangladesh clusters
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />
+              <span className="h-2.5 w-2.5 rounded-full bg-blue-400" />
               International clusters
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-teal-300" />
-              Aggregated only (k ≥ 3)
+              Aggregated only
             </span>
           </div>
         </Card>
@@ -184,11 +184,10 @@ export function GlobePage() {
                   setCountryFilter('ALL');
                   setSelected(null);
                 }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${
-                  countryFilter === 'ALL'
-                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
-                    : 'border-white/10 text-slate-400 hover:text-white'
-                }`}
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === 'ALL'
+                  ? 'border-red-400/50 bg-transparent text-slate-300'
+                  : 'border-white/10 text-slate-400 hover:text-white'
+                  }`}
               >
                 All ({clusters.length})
               </button>
@@ -200,11 +199,10 @@ export function GlobePage() {
                     setCountryFilter(code);
                     setSelected(null);
                   }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${
-                    countryFilter === code
-                      ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
-                      : 'border-white/10 text-slate-400 hover:text-white'
-                  }`}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === code
+                    ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
+                    : 'border-white/10 text-slate-400 hover:text-white'
+                    }`}
                 >
                   {countryCodeToFlag(code)} {name}
                 </button>
@@ -216,24 +214,24 @@ export function GlobePage() {
             <Card className="p-5 border-cyan-400/30 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs text-cyan-300 font-medium">Selected Region</p>
+                  <p className="text-xs text-red-300 font-medium">Selected Region</p>
                   <h3 className="font-display text-xl font-bold text-white">
                     {countryCodeToFlag(selected.countryCode)} {selected.regionName}
                   </h3>
                   <p className="text-xs text-slate-400">{selected.country}</p>
                 </div>
-                {selected.isSampleData && <Badge variant="amber">Sample</Badge>}
+
               </div>
               <div className="grid grid-cols-2 gap-2.5 pt-1">
                 <div className="rounded-xl bg-midnight-950/60 p-3 border border-white/[0.06]">
                   <p className="text-[11px] text-slate-400 flex items-center gap-1">
-                    <Users className="h-3 w-3 text-cyan-300" /> Approx. active
+                    <Users className="h-3 w-3 text-red-500" /> Approx. active
                   </p>
                   <p className="mt-1 font-display text-2xl font-bold text-white">~{selected.activeUsers}</p>
                 </div>
                 <div className="rounded-xl bg-midnight-950/60 p-3 border border-white/[0.06]">
                   <p className="text-[11px] text-slate-400 flex items-center gap-1">
-                    <MessageSquare className="h-3 w-3 text-indigo-300" /> Active chats
+                    <MessageSquare className="h-3 w-3 text-red-500" /> Active chats
                   </p>
                   <p className="mt-1 font-display text-2xl font-bold text-white">~{selected.activeConversations}</p>
                 </div>
@@ -249,14 +247,13 @@ export function GlobePage() {
                   key={cluster.id}
                   type="button"
                   onClick={() => setSelected(cluster)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs border transition-colors ${
-                    selected?.id === cluster.id
-                      ? 'border-cyan-400/50 bg-cyan-400/10'
-                      : 'border-white/[0.06] bg-midnight-950/40 hover:border-white/15'
-                  }`}
+                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs border transition-colors ${selected?.id === cluster.id
+                    ? 'border-red-400/50 bg-red-400/10'
+                    : 'border-white/[0.06] bg-midnight-950/40 hover:border-white/15'
+                    }`}
                 >
                   <span className="flex items-center gap-2 min-w-0">
-                    <MapPin className={`h-3.5 w-3.5 shrink-0 ${cluster.countryCode === 'BD' ? 'text-cyan-300' : 'text-indigo-300'}`} />
+                    <MapPin className={`h-3.5 w-3.5 shrink-0 ${cluster.countryCode === 'BD' ? 'text-red-300' : 'text-blue-300'}`} />
                     <span className="truncate font-medium text-slate-200">
                       {cluster.regionName}, {cluster.country}
                     </span>

@@ -1,95 +1,156 @@
 import { Link } from 'react-router-dom';
-import { Radar, Lock, MapPin, Globe, ArrowRight, Database, ShieldCheck } from 'lucide-react';
+import {
+  Radar,
+  Lock,
+  MapPin,
+  Globe,
+  ArrowRight,
+  ShieldCheck,
+} from 'lucide-react';
+import { useEffect, useState } from 'react';
+
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { DEFAULT_RADIUS_STAGES } from '@/constants/matching';
 
 export function HowItWorksPage() {
+  const fullText =
+    'A simple way to meet new people, discover conversations, and connect beyond your usual circle.';
+
+  const [displayedText, setDisplayedText] = useState('');
+
+  useEffect(() => {
+    let index = 0;
+
+    const typingInterval = window.setInterval(() => {
+      index++;
+      setDisplayedText(fullText.slice(0, index));
+
+      if (index >= fullText.length) {
+        window.clearInterval(typingInterval);
+      }
+    }, 32);
+
+    return () => window.clearInterval(typingInterval);
+  }, []);
+
+  const steps = [
+    {
+      icon: MapPin,
+      title: '1. Choose Your Location',
+      body: "Allow approximate location access or manually select your city. Your precise coordinates aren't publicly displayed.",
+    },
+    {
+      icon: Radar,
+      title: '2. Find Your Stranger',
+      body: 'Our matching system searches for another available person, starting nearby and gradually expanding the search area.',
+    },
+    {
+      icon: Lock,
+      title: '3. Private Real-Time Chat',
+      body: 'Start chatting with your matched stranger in a secure, private chat room. No personal info is shared.',
+    },
+  ];
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
-      <div className="space-y-3 text-center max-w-2xl mx-auto">
-        <Badge variant="cyan">Architecture &amp; Flow</Badge>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold text-white">
-          How Two Strangers BD Works
+    <div className="mx-auto max-w-9xl px-4 py-14 sm:px-6 lg:px-7 space-y-12">
+
+      {/* HERO SECTION */}
+      <div className="space-y-4 text-center max-w-3xl mx-auto animate-[fadeUp_0.8s_ease-out_both]">
+
+        <div className="animate-[fadeUp_0.7s_ease-out_both]">
+          <Badge variant="cyan" className="mb-4">
+            How It Works &amp; Flow
+          </Badge>
+        </div>
+
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-100 animate-[fadeUp_0.9s_ease-out_both]">
+          How ADDA BOX{' '}
+          <span className="text-red-500">B</span>
+          <span className="text-green-400">D</span> Works
         </h1>
-        <p className="text-slate-400">
-          Designed around genuine proximity first, strict privacy defaults, and zero paid APIs.
+
+        <p className="text-slate-400 text-md w-full min-h-[48px] leading-relaxed">
+          {displayedText}
         </p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-3">
-        {[
-          {
-            icon: MapPin,
-            title: '1. Approximate Location',
-            body: 'Grant browser GPS permission explicitly or pick your city manually (e.g., Khulna or Dhaka). Coordinates are rounded to ~10 km granularity so raw location never leaks.',
-          },
-          {
-            icon: Radar,
-            title: '2. Atomic PostGIS Matching',
-            body: 'A PostgreSQL RPC uses FOR UPDATE SKIP LOCKED and ST_DWithin to lock the closest eligible stranger without duplicate matches or race conditions.',
-          },
-          {
-            icon: Lock,
-            title: '3. Private Real-Time Chat',
-            body: 'Once paired, messages flow inside a participant-only conversation protected by Row Level Security. Guest chats expire automatically.',
-          },
-        ].map((item) => (
-          <Card key={item.title} className="space-y-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 border border-cyan-400/20">
-              <item.icon className="h-5 w-5 text-cyan-300" />
+      {/* PROCESS CARDS */}
+      <div className="grid gap-5 md:grid-cols-3 mx-0 md:mx-8">
+
+        {steps.map((item, index) => (
+          <Card
+            key={item.title}
+            className={`
+              group relative overflow-hidden
+              space-y-4
+              border border-white/[0.07]
+              shadow-white shadow-sm
+              transition-all duration-500 ease-out
+              hover:-translate-y-2
+              hover:border-red-500/30
+              hover:shadow-red-600/20
+              hover:shadow-xl
+              animate-[fadeUp_0.8s_ease-out_both]
+            `}
+            style={{
+              animationDelay: `${0.25 + index * 0.18}s`,
+            }}
+          >
+
+            {/* Subtle hover glow */}
+            <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-red-500/[0.04] blur-3xl transition-all duration-500 group-hover:bg-red-500/[0.12]" />
+
+            {/* ICON */}
+            <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.02] border border-white/[0.07] transition-all duration-500 group-hover:border-red-500/30 group-hover:bg-red-500/[0.06] group-hover:scale-110">
+
+              <item.icon className="h-5 w-5 text-red-500 transition-transform duration-500 group-hover:scale-110" />
+
             </div>
-            <h2 className="font-display text-lg font-semibold text-white">{item.title}</h2>
-            <p className="text-sm leading-relaxed text-slate-400">{item.body}</p>
+
+            {/* TEXT */}
+            <h2 className="relative font-display text-lg font-semibold text-white transition-colors duration-300 group-hover:text-red-400">
+              {item.title}
+            </h2>
+
+            <p className="relative text-sm leading-relaxed text-slate-400">
+              {item.body}
+            </p>
+
           </Card>
         ))}
+
       </div>
 
-      <Card className="p-6 sm:p-8 space-y-5">
-        <div className="flex items-center gap-2">
-          <Database className="h-5 w-5 text-indigo-300" />
-          <h2 className="font-display text-2xl font-bold text-white">9-Stage Radius Expansion</h2>
-        </div>
-        <p className="text-sm text-slate-400">
-          Stages are stored in the backend <code className="font-mono text-xs text-cyan-200">platform_settings</code> table so admins can tune waiting periods and radii without redeploying the frontend.
-        </p>
+      {/* ACTION BUTTONS */}
+      <div
+        className="flex flex-wrap items-center justify-center gap-3 animate-[fadeUp_0.9s_ease-out_both]"
+        style={{ animationDelay: '0.85s' }}
+      >
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/[0.08] text-xs uppercase text-slate-400">
-              <tr>
-                <th className="py-2.5 pr-4">Stage</th>
-                <th className="py-2.5 pr-4">Search Area</th>
-                <th className="py-2.5 pr-4">Scope</th>
-                <th className="py-2.5">Description</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.05]">
-              {DEFAULT_RADIUS_STAGES.map((stage) => (
-                <tr key={stage.stage}>
-                  <td className="py-3 pr-4 font-mono text-cyan-300">#{stage.stage}</td>
-                  <td className="py-3 pr-4 font-semibold text-white">{stage.label}</td>
-                  <td className="py-3 pr-4"><Badge>{stage.scope.replace('_', ' ')}</Badge></td>
-                  <td className="py-3 text-slate-400">{stage.description}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      <div className="flex flex-wrap items-center justify-center gap-3">
         <Link to="/matching">
-          <Button size="lg">Try Matching Now <ArrowRight className="h-4 w-4" /></Button>
+          <Button size="lg">
+            Try Matching Now
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Button>
         </Link>
+
         <Link to="/globe">
-          <Button size="lg" variant="secondary"><Globe className="h-4 w-4" /> Explore Globe</Button>
+          <Button size="lg" variant="secondary">
+            <Globe className="h-4 w-4" />
+            Explore Globe
+          </Button>
         </Link>
+
         <Link to="/safety">
-          <Button size="lg" variant="ghost"><ShieldCheck className="h-4 w-4" /> Safety Details</Button>
+          <Button size="lg" variant="ghost">
+            <ShieldCheck className="h-4 w-4" />
+            Safety Details
+          </Button>
         </Link>
+
       </div>
+
     </div>
   );
 }

@@ -57,8 +57,8 @@ function AppShell() {
         <Route path="/" element={<Layout hideFooter><HomePage /></Layout>} />
         <Route path="/matching" element={<Layout><MatchingPage /></Layout>} />
         <Route path="/chat" element={<Layout hideFooter><ChatPage /></Layout>} />
-        <Route path="/globe" element={<Layout><GlobePage /></Layout>} />
-        <Route path="/how-it-works" element={<Layout><HowItWorksPage /></Layout>} />
+        <Route path="/globe" element={<Layout hideFooter><GlobePage /></Layout>} />
+        <Route path="/how-it-works" element={<Layout hideFooter><HowItWorksPage /></Layout>} />
         <Route path="/safety" element={<Layout><SafetyPage /></Layout>} />
         <Route path="/about" element={<Layout><AboutPage /></Layout>} />
         <Route path="/privacy" element={<Layout><PrivacyPage /></Layout>} />
