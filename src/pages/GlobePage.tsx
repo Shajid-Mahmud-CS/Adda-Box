@@ -63,8 +63,8 @@ export function GlobePage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+    <div className="globe-page-enter mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="globe-header-enter flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="cyan">
@@ -89,7 +89,7 @@ export function GlobePage() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Globe viewport */}
-        <Card className="lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-between min-h-[460px] relative overflow-hidden">
+        <Card className="globe-viewport-enter lg:col-span-8 p-4 sm:p-6 flex flex-col items-center justify-between min-h-[460px] relative overflow-hidden">
           <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
             <div className="flex items-center gap-1.5">
               <Button
@@ -174,7 +174,7 @@ export function GlobePage() {
         </Card>
 
         {/* Right sidebar: Country selection + Region stats */}
-        <div className="lg:col-span-4 space-y-4">
+        <div className="globe-sidebar-enter lg:col-span-4 space-y-4">
           <Card className="p-5 space-y-3">
             <h2 className="text-sm font-semibold text-white">Filter by Country</h2>
             <div className="flex flex-wrap gap-1.5">
@@ -184,7 +184,7 @@ export function GlobePage() {
                   setCountryFilter('ALL');
                   setSelected(null);
                 }}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === 'ALL'
+                className={`globe-interactive rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === 'ALL'
                   ? 'border-red-400/50 bg-transparent text-slate-300'
                   : 'border-white/10 text-slate-400 hover:text-white'
                   }`}
@@ -199,7 +199,7 @@ export function GlobePage() {
                     setCountryFilter(code);
                     setSelected(null);
                   }}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === code
+                  className={`globe-interactive rounded-lg px-2.5 py-1 text-xs font-medium border transition-colors ${countryFilter === code
                     ? 'border-cyan-400/50 bg-cyan-400/15 text-cyan-200'
                     : 'border-white/10 text-slate-400 hover:text-white'
                     }`}
@@ -211,7 +211,7 @@ export function GlobePage() {
           </Card>
 
           {selected && (
-            <Card className="p-5 border-cyan-400/30 space-y-3">
+            <Card className="globe-selected-enter p-5 border-cyan-400/30 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-xs text-red-300 font-medium">Selected Region</p>
@@ -247,7 +247,7 @@ export function GlobePage() {
                   key={cluster.id}
                   type="button"
                   onClick={() => setSelected(cluster)}
-                  className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs border transition-colors ${selected?.id === cluster.id
+                  className={`globe-interactive flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs border transition-colors ${selected?.id === cluster.id
                     ? 'border-red-400/50 bg-red-400/10'
                     : 'border-white/[0.06] bg-midnight-950/40 hover:border-white/15'
                     }`}
@@ -258,7 +258,7 @@ export function GlobePage() {
                       {cluster.regionName}, {cluster.country}
                     </span>
                   </span>
-                  <span className="font-mono text-cyan-200 shrink-0 ml-2">~{cluster.activeUsers}</span>
+                  <span className="font-mono text-white shrink-0 ml-2">~{cluster.activeUsers}</span>
                 </button>
               ))}
             </div>

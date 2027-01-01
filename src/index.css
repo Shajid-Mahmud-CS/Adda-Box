@@ -51,16 +51,16 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #080404;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #4a1010;
+    background: transparent;
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #991b1b;
+    background: transparent;
   }
 }
 
@@ -161,5 +161,123 @@ html[data-theme='deep-indigo'] body {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+
+/* ==========================================
+   GLOBE PAGE — PREMIUM SMOOTH ANIMATIONS
+========================================== */
+
+@keyframes globePageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes globeHeaderEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes globeCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.99);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes globeSelectedEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Main page */
+.globe-page-enter {
+  animation: globePageEnter 1000ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Header */
+.globe-header-enter {
+  animation: globeHeaderEnter 850ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+
+/* Globe viewport */
+.globe-viewport-enter {
+  animation: globeCardEnter 1100ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+/* Sidebar */
+.globe-sidebar-enter {
+  animation: globeCardEnter 950ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+}
+
+/* Selected region */
+.globe-selected-enter {
+  animation: globeSelectedEnter 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Interactive elements */
+.globe-interactive {
+  transition:
+    transform 350ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 350ms ease,
+    border-color 350ms ease,
+    color 350ms ease,
+    box-shadow 350ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth hover feedback */
+@media (hover: hover) and (pointer: fine) {
+  .globe-interactive:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Smooth press feedback */
+.globe-interactive:active {
+  transform: scale(0.975);
+  transition-duration: 100ms;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+
+  .globe-page-enter,
+  .globe-header-enter,
+  .globe-viewport-enter,
+  .globe-sidebar-enter,
+  .globe-selected-enter {
+    animation: none;
+  }
+
+  .globe-interactive {
+    transition: none;
   }
 }
